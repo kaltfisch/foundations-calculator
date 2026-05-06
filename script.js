@@ -47,26 +47,38 @@ function reset_previous_operator(previous_operator) {
 }
 
 const screen = document.querySelector(".screen");
-const numbers = document.querySelectorAll(".numbers > * > button:not(#sign)");
+const numbers = document.querySelectorAll(".numbers > * > button");
 
 numbers.forEach((number) => number.addEventListener("click", () => {
     if (!operator_is_on) {
         if (num1 === undefined) {
-            num1 = (number.textContent === ".") ? "0." : number.textContent;
-            screen.textContent = num1;
+            if (number.textContent === ".") { num1 = "0."; }
+            else if (number.textContent === "+/-") {num1 = "-0"; }
+            else { num1 = number.textContent; }
         } else {
-            num1 = num1 + number.textContent;
-            screen.textContent += number.textContent;
+            if (number.textContent === "+/-") {
+                num1 = Number(-num1).toString();
+            }
+            else {
+                num1 = num1 + number.textContent;
+            }
         }
+        screen.textContent = num1;
     }
     else {
         if (num2 === undefined) {
-            num2 = (number.textContent === ".") ? "0." : number.textContent;
-            screen.textContent = num2;
+            if (number.textContent === ".") { num2 = "0."; }
+            else if (number.textContent === "+/-") {num2 = "-0"; }
+            else { num2 = number.textContent; }
         } else {
-            num2 = num2 + number.textContent;
-            screen.textContent += number.textContent;
+            if (number.textContent === "+/-") {
+                num2 = Number(-num2).toString();
+            }
+            else {
+                num2 = num2 + number.textContent;
+            }
         }
+        screen.textContent = num2;
     }
 }));
 
@@ -77,6 +89,7 @@ clear.addEventListener("click", () => {
     operator_is_on = false;
     num1_decimal_pt_is_added = false; num2_decimal_pt_is_added = false;
     screen.textContent = "";
+    reset_previous_operator(previous_operator);
     
     const easter_eggs = document.querySelectorAll("img");
     easter_eggs.forEach((image) => image.remove());
