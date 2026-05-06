@@ -1,3 +1,6 @@
+let num1, num2, op;
+let operator_is_on = false;
+
 function round(num) {
     return Math.round(num * 10000000) / 10000000;
 }
@@ -19,8 +22,6 @@ function divide(num1, num2) {
     return round(num1 / num2);
 }
 
-let num1, num2, op;
-
 function operate(op, num1, num2) {
     if (op === "+") {
         return add(num1, num2);
@@ -28,7 +29,7 @@ function operate(op, num1, num2) {
     if (op === "-") {
         return subtract(num1, num2);
     }
-    if (op === "*") {
+    if (op === "x") {
         return multiply(num1, num2);
     }
     if (op === "/") {
@@ -40,8 +41,9 @@ const screen = document.querySelector(".screen");
 const numbers = document.querySelectorAll(".numbers > * > button");
 
 numbers.forEach((number) => number.addEventListener("click", () => {
-    if (op === undefined) { // if operator is selected
-        if ( num1 === undefined) { 
+    if (!operator_is_on) {
+        if (num1 === undefined) { 
+            console.log("im working!");
             num1 = Number(number.textContent);
             screen.textContent = number.textContent;
         }
@@ -65,13 +67,29 @@ numbers.forEach((number) => number.addEventListener("click", () => {
 const clear = document.querySelector("#clear");
 
 clear.addEventListener("click", () => {
-    num1 = undefined; num2 = undefined; operator = undefined;
+    num1 = undefined; num2 = undefined; op = undefined;
+    operator_is_on = false;
     screen.textContent = "";
 });
 
-const operators = document.querySelectorAll(".operators > button");
+const operators = document.querySelectorAll("#add, #subtract, #multiply, #divide");
 
 operators.forEach((operator) => operator.addEventListener("click", () => {
     op = operator.textContent;
+    operator_is_on = true;
     screen.textContent = operator.textContent;
 }));
+
+const equals = document.querySelector("#equals");
+equals.addEventListener("click", () => {
+    if (op === undefined) { screen.textContent = num1; return; }
+    if (num2 === undefined) { num2 = num1; }
+    screen.textContent = operate(op, num1, num2);
+    num1 = Number(screen.textContent);
+    op = undefined; num2 = undefined; operator_is_on = false;
+})
+
+
+// easter eggs
+const uwu = document.querySelector("#uwu");
+const owo = document.querySelector("#owo");
