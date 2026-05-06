@@ -18,7 +18,7 @@ function multiply(num1, num2) {
 }
 
 function divide(num1, num2) {
-    if (num2 === 0) { return "ERROR"; }
+    if (num2 === 0) { return "BRO STOP"; }
     return round(num1 / num2);
 }
 
@@ -73,17 +73,28 @@ clear.addEventListener("click", () => {
 });
 
 const operators = document.querySelectorAll("#add, #subtract, #multiply, #divide");
+let previous_operator;
 
 operators.forEach((operator) => operator.addEventListener("click", () => {
+    if (previous_operator !== undefined) { previous_operator.setAttribute("style", 
+        "background-color: rgb(178, 226, 255); box-shadow: none;"); }
+    operator.setAttribute("style", 
+        "background-color: lightskyblue; box-shadow: 0px 0px 16px salmon");
     op = operator.textContent;
-    operator_is_on = true;
+    previous_operator = operator;
     screen.textContent = operator.textContent;
+
+    if (num1 === undefined) { return; }
+    operator_is_on = true;
 }));
 
 const equals = document.querySelector("#equals");
 equals.addEventListener("click", () => {
-    if (op === undefined) { screen.textContent = num1; return; }
-    if (num2 === undefined) { num2 = num1; }
+    previous_operator.setAttribute("style", 
+        "background-color: rgb(178, 226, 255); box-shadow: none;");
+    if (num1 === undefined) { screen.textContent = ""; return; }
+    else if (op === undefined) { screen.textContent = num1; return; }
+    else if (num2 === undefined) { num2 = num1; }
     screen.textContent = operate(op, num1, num2);
     num1 = Number(screen.textContent);
     op = undefined; num2 = undefined; operator_is_on = false;
