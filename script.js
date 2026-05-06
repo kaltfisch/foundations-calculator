@@ -1,5 +1,7 @@
 let num1, num2, op;
 let operator_is_on = false;
+let equals_is_previous_action = false;
+let decimal_point_is_added = false;
 
 function round(num) {
     return Math.round(num * 10000000) / 10000000;
@@ -41,9 +43,13 @@ const screen = document.querySelector(".screen");
 const numbers = document.querySelectorAll(".numbers > * > button");
 
 numbers.forEach((number) => number.addEventListener("click", () => {
+    if (decimal_point_is_added && number.textContent === ".") { return; }
     if (!operator_is_on) {
         if (num1 === undefined) { 
-            console.log("im working!");
+            if (!decimal_point_is_added && number.textContent === ".") {
+                num1 = 0.0;
+                decimal_point_is_added = true;
+            }
             num1 = Number(number.textContent);
             screen.textContent = number.textContent;
         }
@@ -70,6 +76,9 @@ clear.addEventListener("click", () => {
     num1 = undefined; num2 = undefined; op = undefined;
     operator_is_on = false;
     screen.textContent = "";
+    
+    const easter_eggs = document.querySelectorAll("img");
+    easter_eggs.forEach((image) => image.remove());
 });
 
 const operators = document.querySelectorAll("#add, #subtract, #multiply, #divide");
@@ -102,5 +111,26 @@ equals.addEventListener("click", () => {
 
 
 // easter eggs
+function show_image(src, width, height, alt) {
+  var img = document.createElement("img");
+  img.src = src;
+  img.width = width;
+  img.height = height;
+  img.alt = alt;
+  
+  // spawn easter egg at a random position
+  img.style.position = 'absolute';
+  img.style.top = document.body.clientHeight * Math.random() + 'px';
+  img.style.left = document.body.clientWidth * Math.random() + 'px';
+
+  document.body.appendChild(img);
+}
+
 const uwu = document.querySelector("#uwu");
+uwu.addEventListener("click", () => {
+    show_image("images/spinning-cat.gif", 100, 200, "spinning cat");
+});
 const owo = document.querySelector("#owo");
+owo.addEventListener("click", () => {
+    show_image("images/nyan-cat.gif", 200, 100, "nyan cat");
+});
