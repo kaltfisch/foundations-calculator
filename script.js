@@ -1,7 +1,8 @@
 let num1, num2, op;
 let operator_is_on = false;
 let equals_is_previous_action = false;
-let decimal_point_is_added = false;
+let num1_decimal_pt_is_added = false;
+let num2_decimal_pt_is_added = false;
 
 function round(num) {
     return Math.round(num * 10000000) / 10000000;
@@ -39,32 +40,31 @@ function operate(op, num1, num2) {
     }
 }
 
+function reset_previous_operator(previous_operator) {
+    if (previous_operator === undefined) { return; }
+    previous_operator.setAttribute("style", 
+        "background-color: rgb(178, 226, 255); box-shadow: none;");
+}
+
 const screen = document.querySelector(".screen");
-const numbers = document.querySelectorAll(".numbers > * > button");
+const numbers = document.querySelectorAll(".numbers > * > button:not(#sign)");
 
 numbers.forEach((number) => number.addEventListener("click", () => {
-    if (decimal_point_is_added && number.textContent === ".") { return; }
     if (!operator_is_on) {
-        if (num1 === undefined) { 
-            if (!decimal_point_is_added && number.textContent === ".") {
-                num1 = 0.0;
-                decimal_point_is_added = true;
-            }
-            num1 = Number(number.textContent);
-            screen.textContent = number.textContent;
-        }
-        else { 
-            num1 = Number(num1.toString() + number.textContent);
+        if (num1 === undefined) {
+            num1 = (number.textContent === ".") ? "0." : number.textContent;
+            screen.textContent = num1;
+        } else {
+            num1 = num1 + number.textContent;
             screen.textContent += number.textContent;
         }
     }
     else {
         if (num2 === undefined) {
-            num2 = Number(number.textContent);
-            screen.textContent = number.textContent;
-        }
-        else {
-            num2 = Number(num2.toString() + number.textContent);
+            num2 = (number.textContent === ".") ? "0." : number.textContent;
+            screen.textContent = num2;
+        } else {
+            num2 = num2 + number.textContent;
             screen.textContent += number.textContent;
         }
     }
@@ -75,6 +75,7 @@ const clear = document.querySelector("#clear");
 clear.addEventListener("click", () => {
     num1 = undefined; num2 = undefined; op = undefined;
     operator_is_on = false;
+    num1_decimal_pt_is_added = false; num2_decimal_pt_is_added = false;
     screen.textContent = "";
     
     const easter_eggs = document.querySelectorAll("img");
@@ -85,13 +86,26 @@ const operators = document.querySelectorAll("#add, #subtract, #multiply, #divide
 let previous_operator;
 
 operators.forEach((operator) => operator.addEventListener("click", () => {
-    if (previous_operator !== undefined) { previous_operator.setAttribute("style", 
-        "background-color: rgb(178, 226, 255); box-shadow: none;"); }
+    reset_previous_operator(previous_operator);
     operator.setAttribute("style", 
         "background-color: lightskyblue; box-shadow: 0px 0px 16px salmon");
     op = operator.textContent;
+
+    if (operator_is_on) {
+        let prev_op = previous_operator.textContent;
+        screen.textContent = operate(prev_op, Number(num1), Number(num2));
+        num1 = screen.textContent;
+        num2 = undefined;
+        // sorry im too lazy to fix code duplication orz
+        num1_decimal_pt_is_added = false;
+        for (let digit of num1) {
+            if (digit === ".") { num1_decimal_pt_is_added = true;}
+        }
+        num2_decimal_pt_is_added = false;
+    }
+    else { screen.textContent = operator.textContent; }
+
     previous_operator = operator;
-    screen.textContent = operator.textContent;
 
     if (num1 === undefined) { return; }
     operator_is_on = true;
@@ -99,14 +113,32 @@ operators.forEach((operator) => operator.addEventListener("click", () => {
 
 const equals = document.querySelector("#equals");
 equals.addEventListener("click", () => {
-    previous_operator.setAttribute("style", 
-        "background-color: rgb(178, 226, 255); box-shadow: none;");
+    reset_previous_operator(previous_operator);
+    
     if (num1 === undefined) { screen.textContent = ""; return; }
-    else if (op === undefined) { screen.textContent = num1; return; }
-    else if (num2 === undefined) { num2 = num1; }
-    screen.textContent = operate(op, num1, num2);
-    num1 = Number(screen.textContent);
+
+    if (num1.at(num1.length - 1) === ".") {
+        num1 = Number(num1 + "0").toString();
+    }
+
+    if (op === undefined) { screen.textContent = num1; return; }
+    if (num2 === undefined) { num2 = num1; }
+    
+    if (num2.at(num2.length - 1) === ".") {
+        num2 = Number(num2 + "0").toString();
+    }
+
+    screen.textContent = operate(op, Number(num1), Number(num2));
+    num1 = screen.textContent;
     op = undefined; num2 = undefined; operator_is_on = false;
+
+    num1_decimal_pt_is_added = false;
+    for (let digit of num1) {
+        if (digit === ".") { num1_decimal_pt_is_added = true;}
+    }
+    num2_decimal_pt_is_added = false;
+
+    equals_is_previous_action = true;
 })
 
 
